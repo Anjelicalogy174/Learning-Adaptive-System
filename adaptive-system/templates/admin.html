@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Adaptive Learning Dashboard</title>
+
+<style>
+body {
+    font-family: 'Segoe UI';
+    margin: 0;
+    display: flex;
+    background: #f4f6fb;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    background: #0b2c4a;
+    color: white;
+    padding: 20px;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    padding: 25px;
+}
+
+/* GRID */
+.container {
+    display: grid;
+    grid-template-columns: 280px 1fr 280px;
+    gap: 20px;
+}
+
+.left-panel, .right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.center-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* CARDS */
+.card {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* OVERVIEW */
+.overview {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    text-align: center;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #f0f0f0;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+/* STATUS BADGES */
+.badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.pass { background:#dcfce7; color:#166534; }
+.fail { background:#fee2e2; color:#991b1b; }
+.pending { background:#fef3c7; color:#92400e; }
+
+/* ALERTS */
+.success {
+    background: #dcfce7;
+    padding: 10px;
+    border-radius: 8px;
+    color: #166534;
+}
+
+.alert {
+    background: #fee2e2;
+    padding: 10px;
+    border-radius: 8px;
+    color: #991b1b;
+}
+
+/* BUTTON */
+button {
+    padding: 8px 12px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+select {
+    width: 100%;
+    padding: 6px;
+}
+
+/* PATHWAY GRID */
+.pathway-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2>Adaptive System</h2>
+</div>
+
+<div class="main">
+
+<h2>Adaptive Learning Dashboard</h2>
+
+{% if message %}
+<div class="success">✅ {{ message }}</div>
+{% endif %}
+
+<div class="container">
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+
+<div class="card">
+<h4>Select Learner</h4>
+
+<form method="GET">
+<select name="learner_id">
+{% for i in range(total) %}
+<option value="{{ i }}" {% if i == learner_id %}selected{% endif %}>
+Learner {{ i+1 }}
+</option>
+{% endfor %}
+</select>
+
+<br><br>
+<button type="submit">View Learner</button>
+</form>
+</div>
+
+<div class="card">
+<h4>Update Learner</h4>
+
+<form method="POST">
+
+<label>Change Track</label>
+<select name="track">
+<option value="BLP">Basic Literacy Program</option>
+<option value="AE">Accreditation & Equivalency</option>
+<option value="LS">Life Skills</option>
+</select>
+
+<br><br>
+
+<label>Status</label>
+<select name="status">
+<option value="">-- Select --</option>
+<option value="Pass">Pass</option>
+<option value="Fail">Fail</option>
+</select>
+
+<br><br>
+
+<label>
+<input type="checkbox" name="regenerate" value="yes">
+ Regenerate Pathway
+</label>
+
+<br><br>
+
+<button type="submit">Update</button>
+
+</form>
+</div>
+
+</div>
+
+<!-- CENTER PANEL -->
+<div class="center-panel">
+
+<div class="card">
+<div class="overview">
+<div><p>ID</p><strong>{{ learner_id + 1 }}</strong></div>
+<div><p>Track</p><strong>{{ learner.track }}</strong></div>
+<div><p>Attempts</p><strong>{{ learner.attempts }}</strong></div>
+<div><p>Status</p>
+<strong class="{{ learner.status|lower }}">{{ learner.status }}</strong>
+</div>
+</div>
+</div>
+
+{% if learner.attempts >= 2 and learner.status == "Fail" %}
+<div class="alert">⚠ Adaptive Adjustment Applied</div>
+{% endif %}
+
+<div class="pathway-grid">
+
+<!-- CURRENT -->
+<div class="card">
+<h4>Current Pathway</h4>
+
+<form method="POST">
+
+<table>
+<tr>
+<th>Week</th>
+<th>Module</th>
+<th>Status</th>
+</tr>
+
+{% for p in pathway %}
+<tr>
+<td>{{ p.week }}</td>
+<td>{{ p.module }}</td>
+<td>
+<select name="week_status_{{ loop.index0 }}">
+<option value="Pending">Pending</option>
+<option value="Pass">Pass</option>
+<option value="Fail">Fail</option>
+</select>
+</td>
+</tr>
+{% endfor %}
+
+</table>
+
+<br>
+<button type="submit">Submit Evaluation</button>
+
+</form>
+</div>
+
+<!-- PREVIOUS -->
+<div class="card">
+<h4>Previous Pathway</h4>
+
+{% if updated and previous_pathway %}
+<table>
+<tr><th>Week</th><th>Module</th></tr>
+
+{% for p in previous_pathway %}
+<tr>
+<td>{{ p.week }}</td>
+<td>{{ p.module }}</td>
+</tr>
+{% endfor %}
+</table>
+{% else %}
+<p>No previous pathway available.</p>
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+
+<div class="card">
+<h4>Key Information</h4>
+<p><strong>Track:</strong> {{ learner.track }}</p>
+<p><strong>Attempts:</strong> {{ learner.attempts }}</p>
+<p><strong>Status:</strong> {{ learner.status }}</p>
+</div>
+
+<div class="card">
+<h4>Adaptation Reason</h4>
+<p>{{ adaptation_reason }}</p>
+</div>
+
+<div class="card">
+<h4>Export Report</h4>
+
+<a href="/export_pdf/{{ learner_id }}">
+<button>Download PDF</button>
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>

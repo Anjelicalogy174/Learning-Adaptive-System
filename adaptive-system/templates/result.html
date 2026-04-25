@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Adaptive Learning Pathway Result</title>
+</head>
+
+<body style="font-family: Arial; margin: 40px;">
+
+<h2>Adaptive Learning Pathway Result</h2>
+
+<hr>
+
+<!-- FINAL RECOMMENDATION SUMMARY -->
+<h3>Final Recommendation</h3>
+
+<p>
+This learner is recommended to follow the 
+<strong>{{ cluster }}</strong> under the 
+<strong>{{ track }}</strong> track, with a structured learning pathway over 
+<strong>{{ duration }}</strong>.
+</p>
+
+<hr>
+
+<!-- TRACK -->
+<h3>Selected Learning Track:</h3>
+<p><strong>{{ track }}</strong></p>
+
+<hr>
+
+<!-- LEVEL -->
+<h3>Learning Level:</h3>
+
+{% if "Basic" in cluster %}
+<p style="color:red;"><strong>{{ cluster }}</strong></p>
+{% elif "Intermediate" in cluster %}
+<p style="color:orange;"><strong>{{ cluster }}</strong></p>
+{% else %}
+<p style="color:green;"><strong>{{ cluster }}</strong></p>
+{% endif %}
+
+<hr>
+
+<!-- DURATION -->
+<h3>Recommended Duration:</h3>
+<p><strong>{{ duration }}</strong></p>
+
+<hr>
+
+<!-- PATHWAY TABLE -->
+<h3>3-Month Learning Plan (Weekly Modules):</h3>
+
+<br>
+
+<table border="1" cellpadding="8" cellspacing="0">
+    <tr>
+        <th>Week</th>
+        <th>Module</th>
+        <th>Description</th>
+    </tr>
+
+    {% for item in pathway %}
+    <tr>
+        <td>{{ item.week }}</td>
+        <td>{{ item.module }}</td>
+        <td>{{ item.description }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+
+<hr>
+
+<!-- EXPLANATION -->
+<h3>System Explanation:</h3>
+
+<p>
+{% if "Basic" in cluster %}
+The learner demonstrates lower readiness levels. The system recommends foundational modules within the selected ALS track to support gradual skill development.
+{% elif "Intermediate" in cluster %}
+The learner shows moderate readiness. The system provides balanced modules aligned with the selected track to enhance comprehension and application.
+{% else %}
+The learner demonstrates high readiness. The system recommends more advanced modules within the selected track to promote higher-level learning.
+{% endif %}
+</p>
+
+<br>
+
+<hr>
+
+<!-- NAVIGATION -->
+<a href="/">🔄 Reassess Learner Profile</a> |
+<a href="/admin">📊 View Admin Dashboard</a>
+
+</body>
+</html>
